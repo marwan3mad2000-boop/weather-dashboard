@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyCast — Weather Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{min-height:100vh;background:linear-gradient(160deg,#0ea5e9,#1e3a8a);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px;color:#fff}
+.app{width:100%;max-width:640px}
+.search{display:flex;gap:10px;margin-bottom:24px}
+input{flex:1;padding:14px 18px;border-radius:14px;border:none;font-size:1rem;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.cities{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.chip{padding:8px 16px;border-radius:20px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;cursor:pointer;font-size:.85rem;backdrop-filter:blur(6px);transition:background .2s}
+.chip:hover,.chip.active{background:rgba(255,255,255,.35)}
+.card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:32px;backdrop-filter:blur(12px);box-shadow:0 20px 50px rgba(0,0,0,.25);text-align:center;animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.icon{font-size:5rem;line-height:1;margin-bottom:8px}
+.temp{font-size:4rem;font-weight:800}
+.cond{font-size:1.2rem;opacity:.9;margin-bottom:4px}
+.city{font-size:1rem;opacity:.75;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:rgba(255,255,255,.1);border-radius:14px;padding:14px}
+.stat .v{font-size:1.3rem;font-weight:700}
+.stat .l{font-size:.75rem;opacity:.7;margin-top:2px}
+.forecast{display:flex;gap:10px;margin-top:24px;justify-content:space-between}
+.day{flex:1;background:rgba(255,255,255,.1);border-radius:14px;padding:12px 6px;text-align:center}
+.day .d{font-size:.75rem;opacity:.75}
+.day .i{font-size:1.6rem;margin:6px 0}
+.day .t{font-size:.85rem;font-weight:600}
+.note{text-align:center;margin-top:20px;font-size:.78rem;opacity:.65}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="search"><input id="q" placeholder="Search a city…" onkeydown="if(event.key==='Enter')pick(this.value)"></div>
+<div class="cities" id="chips"></div>
+<div class="card" id="card"></div>
+<div class="forecast" id="fc"></div>
+<p class="note">Demo dashboard with sample data — built to showcase UI and state handling.</p>
+</div>
+<script>
+const DATA={
+'Cairo':{t:28,c:'Sunny',i:'☀️',h:24,w:14,f:25,week:[['Sat','☀️',29],['Sun','☀️',30],['Mon','⛅',27],['Tue','🌤️',26],['Wed','☀️',28]]},
+'Alexandria':{t:24,c:'Partly cloudy',i:'⛅',h:55,w:22,f:22,week:[['Sat','⛅',24],['Sun','🌧️',21],['Mon','🌧️',20],['Tue','⛅',23],['Wed','☀️',25]]},
+'London':{t:12,c:'Light rain',i:'🌧️',h:81,w:18,f:9,week:[['Sat','🌧️',12],['Sun','🌧️',11],['Mon','⛅',13],['Tue','☀️',15],['Wed','⛅',14]]},
+'Dubai':{t:36,c:'Hot & sunny',i:'🔥',h:18,w:10,f:38,week:[['Sat','☀️',36],['Sun','☀️',37],['Mon','☀️',38],['Tue','☀️',36],['Wed','☀️',35]]},
+'Istanbul':{t:17,c:'Cloudy',i:'☁️',h:63,w:12,f:15,week:[['Sat','☁️',17],['Sun','⛅',18],['Mon','☀️',20],['Tue','☀️',21],['Wed','⛅',19]]},
+'New York':{t:9,c:'Windy',i:'💨',h:48,w:30,f:5,week:[['Sat','💨',9],['Sun','⛅',11],['Mon','☀️',13],['Tue','☀️',12],['Wed','🌧️',10]]}};
+function chips(){
+document.getElementById('chips').innerHTML=Object.keys(DATA).map(c=>`<button class="chip" onclick="pick('${c}')">${c}</button>`).join('');
+}
+function pick(name){
+const key=Object.keys(DATA).find(k=>k.toLowerCase()===String(name).trim().toLowerCase())||name;
+const d=DATA[key];if(!d){document.getElementById('q').value='';return}
+document.querySelectorAll('.chip').forEach(ch=>ch.classList.toggle('active',ch.textContent===key));
+document.getElementById('card').innerHTML=`<div class="icon">${d.i}</div><div class="temp">${d.t}°</div><div class="cond">${d.c}</div><div class="city">${key}</div>
+<div class="grid"><div class="stat"><div class="v">${d.h}%</div><div class="l">Humidity</div></div><div class="stat"><div class="v">${d.w} km/h</div><div class="l">Wind</div></div><div class="stat"><div class="v">${d.f}°</div><div class="l">Feels like</div></div></div>`;
+document.getElementById('fc').innerHTML=d.week.map(w=>`<div class="day"><div class="d">${w[0]}</div><div class="i">${w[1]}</div><div class="t">${w[2]}°</div></div>`).join('');
+}
+chips();pick('Cairo');
+</script>
+</body>
+</html>
